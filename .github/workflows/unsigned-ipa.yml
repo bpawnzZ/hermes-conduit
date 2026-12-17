@@ -40,7 +40,7 @@ jobs:
       - name: Build (unsigned)
         run: |
           set -uo pipefail
-          LOG="$RUNNER_TEMP/xcodebuild.log"
+          LOG="$GITHUB_WORKSPACE/xcodebuild.log"
           version=$(python3 -c "import re;print(re.search(r'MARKETING_VERSION: \"([^\"]+)\"', open('project.yml').read()).group(1))")
           echo "version: $version / ${{ github.run_number }}"
           set +e
@@ -63,13 +63,16 @@ jobs:
             > "$LOG" 2>&1
           rc=$?
           set -e
-          sed -e $'s/\x1b\[[0-9;]*m//g' "$LOG" \
-            | grep -E ': (error|fatal error):' \
+          sed -e $'s/\x1b\[[0-9;]*m//g' "$LOG" > "$GITHUB_WORKSPACE/xcodebuild-clean.log"
+          grep -E ': (error|fatal error):' "$GITHUB_WORKSPACE/xcodebuild-clean.log" \
             | sort -u > "$GITHUB_WORKSPACE/errors.txt" || true
           echo "error lines: $(wc -l < "$GITHUB_WORKSPACE/errors.txt")"
           if [ "$rc" -ne 0 ]; then
             echo "::group::errors"
             head -1500 "$GITHUB_WORKSPACE/errors.txt" | cut -c1-400
+            echo "::endgroup::"
+            echo "::group::log tail"
+            tail -40 "$GITHUB_WORKSPACE/xcodebuild-clean.log" | cut -c1-400
             echo "::endgroup::"
             echo "::error::xcodebuild failed (exit $rc)"
             exit "$rc"
@@ -81,7 +84,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: build-errors
-          path: errors.txt
+          path: |
+            errors.txt
+            xcodebuild-clean.log
           if-no-files-found: ignore
 
       - name: Package IPA
