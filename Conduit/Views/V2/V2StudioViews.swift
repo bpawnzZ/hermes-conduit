@@ -11,6 +11,7 @@
 //  film lives, which does it as its own window would and says how it went.
 //
 
+import NavigationStackBackport
 import AVKit
 import PhotosUI
 import SwiftUI

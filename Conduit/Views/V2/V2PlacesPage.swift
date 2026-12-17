@@ -14,6 +14,7 @@
 //  Tabs).
 //
 
+import NavigationStackBackport
 import ImageIO
 import SwiftUI
 import UIKit

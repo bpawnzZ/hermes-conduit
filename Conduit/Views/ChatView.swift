@@ -867,8 +867,8 @@ struct ChatView: View {
 
     private func lifecycleObservers(content: some View) -> some View {
         content
-            .onChange(of: appState.chatTranscriptRevision) { appState.refreshChatCards() }
-            .onChange(of: appState.activeSessionId) { appState.refreshChatCards() }
+            .onChange(of: appState.chatTranscriptRevision) { _ in appState.refreshChatCards() }
+            .onChange(of: appState.activeSessionId) { _ in appState.refreshChatCards() }
             .onAppear {
                 appState.refreshChatCards()
                 installScrollerCallbacks()

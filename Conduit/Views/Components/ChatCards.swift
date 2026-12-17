@@ -69,7 +69,7 @@ struct ChatPlanDock: View {
         // A new plan announces itself on the line, without opening over
         // the chat: a pulse, and a light tap. VoiceOver reads the line,
         // since its user may not be looking at it.
-        .onChange(of: cards.announcement) {
+        .onChange(of: cards.announcement) { _ in
             Haptics.light()
             if let plan = cards.plan, cards.showsPlan {
                 UIAccessibility.post(notification: .announcement, argument: PlanText.spoken(plan))

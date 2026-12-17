@@ -62,7 +62,7 @@ struct ChatBackgroundWorkDock: View {
         .padding(.horizontal, 12)
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: line)
-        .onChange(of: chatKey) {
+        .onChange(of: chatKey) { _ in
             tasks = []
             seenOpen = []
             listedProcesses = []

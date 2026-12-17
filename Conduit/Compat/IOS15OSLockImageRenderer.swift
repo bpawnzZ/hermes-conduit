@@ -36,7 +36,7 @@ public final class OSAllocatedUnfairLock<State>: @unchecked Sendable {
     }
 
     public func withLockIfAvailableUnchecked<R>(_ body: (inout State) throws -> R) rethrows -> R? {
-        withLockIfAvailable(body)
+        try withLockIfAvailable(body)
     }
 }
 

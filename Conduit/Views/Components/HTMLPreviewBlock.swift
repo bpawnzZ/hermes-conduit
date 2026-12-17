@@ -175,7 +175,7 @@ struct HTMLPreviewBlock<Fallback: View>: View {
         .onDisappear { endInteraction() }
         // A row reused for another chat is static even when its id and page
         // are the same.
-        .onChange(of: interactionOwner) { endInteraction() }
+        .onChange(of: interactionOwner) { _ in endInteraction() }
     }
 
     private var card: some View {

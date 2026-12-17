@@ -5,6 +5,7 @@
 //  Context and settings surfaces.
 //
 
+import NavigationStackBackport
 import SwiftUI
 
 private enum ConduitAppVersion {

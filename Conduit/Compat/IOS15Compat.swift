@@ -111,7 +111,7 @@ public struct ContentUnavailableView<Label: View, Description: View, Actions: Vi
         systemImage name: String,
         description: Text? = nil
     ) where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
-        self.init(label: { SwiftUI.Label(title, systemImage: name) }, description: { description })
+        self.init(label: { SwiftUI.Label { SwiftUI.Text(title) } icon: { SwiftUI.Image(systemName: name) } }, description: { description })
     }
 
     public init<S: StringProtocol>(
@@ -119,7 +119,7 @@ public struct ContentUnavailableView<Label: View, Description: View, Actions: Vi
         systemImage name: String,
         description: Text? = nil
     ) where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
-        self.init(label: { SwiftUI.Label(SwiftUI.Text(title), systemImage: name) }, description: { description })
+        self.init(label: { SwiftUI.Label { SwiftUI.Text(title) } icon: { SwiftUI.Image(systemName: name) } }, description: { description })
     }
 
     public init(
@@ -127,7 +127,7 @@ public struct ContentUnavailableView<Label: View, Description: View, Actions: Vi
         image name: String,
         description: Text? = nil
     ) where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
-        self.init(label: { SwiftUI.Label(title, image: name) }, description: { description })
+        self.init(label: { SwiftUI.Label { SwiftUI.Text(title) } icon: { SwiftUI.Image(name) } }, description: { description })
     }
 
     public init<S: StringProtocol>(
@@ -135,7 +135,7 @@ public struct ContentUnavailableView<Label: View, Description: View, Actions: Vi
         image name: String,
         description: Text? = nil
     ) where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
-        self.init(label: { SwiftUI.Label(SwiftUI.Text(title), image: name) }, description: { description })
+        self.init(label: { SwiftUI.Label { SwiftUI.Text(title) } icon: { SwiftUI.Image(name) } }, description: { description })
     }
 
     public var body: some View {
@@ -143,12 +143,11 @@ public struct ContentUnavailableView<Label: View, Description: View, Actions: Vi
             label
                 .font(.title2)
                 .foregroundStyle(.secondary)
-            if let description {
-                description
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
+            // Optional<Text> is itself a View in SwiftUI, so nil renders nothing.
+            description
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
             actions
         }
         .padding()

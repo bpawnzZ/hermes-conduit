@@ -12,6 +12,7 @@
 //  Star.
 //
 
+import NavigationStackBackport
 import SwiftUI
 
 /// One filter in the Chats menu. Starred and the status filters flatten the

@@ -90,10 +90,10 @@ struct AuthorityQueueDock: View {
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: store.rows)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: expanded)
-        .onChange(of: store.notice) {
+        .onChange(of: store.notice) { _ in
             if let notice = store.notice { UIAccessibility.post(notification: .announcement, argument: notice) }
         }
-        .onChange(of: store.queued.isEmpty) {
+        .onChange(of: store.queued.isEmpty) { _ in
             if store.queued.isEmpty {
                 pendingEdit = nil
                 managing = false
