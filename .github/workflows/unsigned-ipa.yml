@@ -1,0 +1,102 @@
+name: Unsigned IPA
+
+# Builds an unsigned Conduit.ipa for sideloading (TrollStore / SideStore / LiveContainer).
+# No Apple account, no signing certificates: every signing setting is overridden on
+# the xcodebuild command line so the committed project is not modified.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, ios15]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo --preserve-env=GITHUB_ENV bash scripts/ci-select-xcode.sh
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install xcodegen
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build (unsigned)
+        run: |
+          set -uo pipefail
+          LOG="$RUNNER_TEMP/xcodebuild.log"
+          version=$(python3 -c "import re;print(re.search(r'MARKETING_VERSION: \"([^\"]+)\"', open('project.yml').read()).group(1))")
+          echo "version: $version / ${{ github.run_number }}"
+          set +e
+          xcodebuild build \
+            -project Conduit.xcodeproj \
+            -scheme Conduit \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -skipMacroValidation \
+            MARKETING_VERSION="$version" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            ONLY_ACTIVE_ARCH=NO \
+            > "$LOG" 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "::group::errors"
+            sed -e $'s/\x1b\[[0-9;]*m//g' "$LOG" \
+              | grep -E ': (error|fatal error):' \
+              | sort -u | head -300
+            echo "::endgroup::"
+            echo "::error::xcodebuild failed (exit $rc)"
+            exit "$rc"
+          fi
+          tail -5 "$LOG"
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP=$(find "$RUNNER_TEMP/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -name 'Conduit.app' -print -quit)
+          [ -n "$APP" ] || { echo '::error::no Conduit.app produced - refusing to package an empty IPA'; exit 1; }
+          STAGE="$RUNNER_TEMP/ipa"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP" "$STAGE/Payload/"
+          rm -rf "$STAGE/Payload/Conduit.app/_CodeSignature"
+          rm -f  "$STAGE/Payload/Conduit.app/embedded.mobileprovision"
+          # drop the embedded test/extension targets' signatures too
+          find "$STAGE/Payload/Conduit.app" -name '_CodeSignature' -type d -exec rm -rf {} + 2>/dev/null || true
+          ( cd "$STAGE" && zip -qry "$GITHUB_WORKSPACE/Conduit-unsigned.ipa" Payload )
+          cd "$GITHUB_WORKSPACE"
+          echo "$(wc -c < Conduit-unsigned.ipa) bytes"
+          unzip -l Conduit-unsigned.ipa | head -20
+          shasum -a 256 Conduit-unsigned.ipa | tee Conduit-unsigned.ipa.sha256
+          plutil -p "$APP/Info.plist" | grep -E 'MinimumOSVersion|CFBundleVersion|CFBundleShortVersionString|DTSDKName'
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: Conduit-unsigned-ipa
+          path: |
+            Conduit-unsigned.ipa
+            Conduit-unsigned.ipa.sha256
