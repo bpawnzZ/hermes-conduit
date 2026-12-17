@@ -45,6 +45,7 @@ struct ConduitChatEntity: AppEntity, Identifiable, Hashable {
     }
 }
 
+@available(iOS 18.0, *)
 extension ConduitChatEntity: IndexedEntity {}
 
 /// The chats in a widget snapshot, as entities. Pure, so tests can feed it
@@ -112,9 +113,9 @@ struct OpenConduitChatIntent: OpenIntent {
     static let title: LocalizedStringResource = "Open Chat"
     static let description = IntentDescription("Open a Hermes chat in Conduit.")
 
-    /// iOS 18–25 declaration; see `StartVoiceConversationIntent`. Must stay
+    /// iOS 17–25 declaration; see `StartVoiceConversationIntent`. Must stay
     /// a boolean literal for the App Intents metadata processor.
-    @available(iOS, deprecated: 26.0, message: "Use supportedModes on iOS 26+; retained for iOS 18–25.")
+    @available(iOS, deprecated: 26.0, message: "Use supportedModes on iOS 26+; retained for iOS 17–25.")
     static let openAppWhenRun: Bool = true
 
     @available(iOS 26.0, *)
@@ -152,6 +153,7 @@ enum ConduitChatSpotlight {
     static func refresh(from store: WidgetSnapshotStore?) {
         // Siri matches spoken chat names only against what it was told.
         SiriProfileShortcuts.refresh()
+        guard #available(iOS 18.0, *) else { return }
         generation += 1
         let mine = generation
         let previous = pending
