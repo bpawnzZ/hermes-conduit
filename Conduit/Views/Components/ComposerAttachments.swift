@@ -8,7 +8,6 @@
 //
 
 import AVFoundation
-import CoreTransferable
 import ImageIO
 import SwiftUI
 import UIKit
@@ -384,20 +383,14 @@ enum AttachmentStaging {
 
 /// A photo-library item received as a file, so the original name and type
 /// survive and a large video is never loaded into memory just to stage it.
-struct PickedMediaFile: Transferable {
+/// Transferable is iOS 16 (CoreTransferable): the iOS 15 target stages the
+/// file from PhotosPickerItem.loadTransferable(type: PickedMediaFile.self),
+/// which calls `stage` with the provider's temporary file.
+struct PickedMediaFile {
     let url: URL
     let originalName: String
 
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(importedContentType: .movie) { received in
-            try stage(received.file)
-        }
-        FileRepresentation(importedContentType: .image) { received in
-            try stage(received.file)
-        }
-    }
-
-    private static func stage(_ file: URL) throws -> PickedMediaFile {
+    static func stage(_ file: URL) throws -> PickedMediaFile {
         let name = file.lastPathComponent
         let destination = try AttachmentStaging.destination(for: name)
         try FileManager.default.copyItem(at: file, to: destination)
