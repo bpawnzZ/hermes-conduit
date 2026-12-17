@@ -815,11 +815,15 @@ enum VoiceMessage {
 
     /// A sent voice message's parts, or nil for any other message.
     static func parse(_ text: String) -> (duration: String, transcript: String)? {
-        guard let match = text.firstMatch(of: #/^\[Voice message, (\d+:\d{2}(?::\d{2})?)(?:\.[^\]\n]*)?\][ \t]*(?:\r?\n|$)/#) else {
+        let pattern = #"^\[Voice message, (\d+:\d{2}(?::\d{2})?)(?:\.[^\]\n]*)?\][ \t]*(?:\r?\n|$)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern),
+              let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let durationRange = Range(match.range(at: 1), in: text),
+              let wholeRange = Range(match.range, in: text) else {
             return nil
         }
-        let transcript = String(text[match.range.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-        return (String(match.1), transcript)
+        let transcript = String(text[wholeRange.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        return (String(text[durationRange]), transcript)
     }
 
     /// "0:14", "12:03", "1:02:03".

@@ -1039,8 +1039,11 @@ struct VoiceResumeContext: Equatable {
         let whole = ([collapsed] + attached).filter { !$0.isEmpty }.joined(separator: " ")
         let limit = VoiceResumePlan.turnCharacterLimit
         guard whole.count > limit else { return whole }
-        let matches = collapsed.matches(of: #/\(a file in the chat: (?:[^()\n]|\([^()\n]*\))*\)/#)
-        let named = matches.map { String($0.output) }
+        let markerPattern = try? NSRegularExpression(pattern: #"\(a file in the chat: (?:[^()\n]|\([^()\n]*\))*\)"#)
+        let matches: [Range<String.Index>] = markerPattern?.matches(
+            in: collapsed, range: NSRange(collapsed.startIndex..., in: collapsed)
+        ).compactMap { Range($0.range, in: collapsed) } ?? []
+        let named = matches.map { String(collapsed[$0]) }
         let reserved = (named + attached).reduce(0) { $0 + $1.count + 1 }
         // No room for any text: as many of the files as fit.
         guard reserved + 1 < limit else {
@@ -1050,8 +1053,8 @@ struct VoiceResumeContext: Equatable {
         }
         var cut = collapsed.index(collapsed.startIndex, offsetBy: limit - reserved - 1)
         // A file's name the cut lands in goes whole after it instead.
-        if let straddling = matches.first(where: { $0.range.lowerBound < cut && cut < $0.range.upperBound }) {
-            cut = straddling.range.lowerBound
+        if let straddling = matches.first(where: { $0.lowerBound < cut && cut < $0.upperBound }) {
+            cut = straddling.lowerBound
         }
         let clipped = collapsed[..<cut].trimmingCharacters(in: .whitespaces) + "…"
         let cutOff = named.filter { !clipped.contains($0) }

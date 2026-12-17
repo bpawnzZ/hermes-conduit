@@ -9,7 +9,6 @@
 //  phone, while Hermes is asked again (#1533).
 //
 
-import Charts
 import SwiftUI
 
 struct UsageSettingsDetail: View {
@@ -209,23 +208,18 @@ struct UsageSettingsDetail: View {
 
     private func dailySection(_ report: UsageReport) -> some View {
         ConduitSettingsSection(title: AppLocalization.string("Tokens per day", table: .settings), symbol: "chart.bar", tint: .conduitAura) {
-            Chart(report.daily) { day in
-                BarMark(
-                    x: .value(Self.dayName, day.date, unit: .day),
-                    y: .value(Self.tokensName, day.usage.total)
-                )
-                .foregroundStyle(Color.conduitAccent)
-                .cornerRadius(3)
-            }
-            .chartYAxis {
-                AxisMarks(position: .leading) { value in
-                    AxisGridLine()
-                    AxisValueLabel {
-                        if let amount = value.as(Int.self) {
-                            Text(verbatim: tokens(amount))
-                        }
+            // iOS 15 has no Swift Charts (iOS 16): the same days as bars.
+            GeometryReader { proxy in
+                let maxTokens = max(report.daily.map { $0.usage.total }.max() ?? 1, 1)
+                HStack(alignment: .bottom, spacing: 3) {
+                    ForEach(Array(report.daily.enumerated()), id: \.offset) { _, day in
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(Color.conduitAccent)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: max(2, proxy.size.height * CGFloat(Double(day.usage.total) / Double(maxTokens))))
                     }
                 }
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
             }
             .environment(\.locale, AppLocalization.formattingLocale)
             .frame(height: 180)

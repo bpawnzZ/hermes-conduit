@@ -8,7 +8,6 @@
 //  named, as a link when it gave one, or Hermes itself.
 //
 
-import Charts
 import CryptoKit
 import SwiftUI
 import UserNotifications
@@ -157,21 +156,28 @@ private struct RichSparkline: View {
     let values: [Double]
     let color: Color
 
-    private static let xName = "x"
-    private static let yName = "y"
-
+    // iOS 15 has no Swift Charts (iOS 16): the same line, drawn with a Path.
     var body: some View {
-        Chart {
-            ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                LineMark(x: .value(Self.xName, index), y: .value(Self.yName, value))
-                    .interpolationMethod(.catmullRom)
-                    .foregroundStyle(color)
+        GeometryReader { proxy in
+            let lo = values.min() ?? 0
+            let hi = values.max() ?? 1
+            let span = hi - lo == 0 ? 1 : hi - lo
+            Path { path in
+                for (index, value) in values.enumerated() {
+                    let x = values.count > 1
+                        ? proxy.size.width * CGFloat(index) / CGFloat(values.count - 1)
+                        : proxy.size.width / 2
+                    let y = proxy.size.height * (1 - CGFloat((value - lo) / span))
+                    if index == 0 {
+                        path.move(to: CGPoint(x: x, y: y))
+                    } else {
+                        path.addLine(to: CGPoint(x: x, y: y))
+                    }
+                }
             }
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
         }
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .chartYScale(domain: .automatic(includesZero: false))
-        .chartLegend(.hidden)
+        .accessibilityHidden(true)
     }
 }
 
@@ -242,62 +248,37 @@ private struct RichChartView: View {
     }
 
     private var plot: some View {
-        let single = chart.series.count == 1
-        return Chart(points) { point in
-            mark(point, single: single)
-        }
-        .chartLegend(single ? .hidden : .visible)
-        .chartYAxisLabel {
+        // iOS 15 has no Swift Charts (iOS 16): the same points as bars, one
+        // per label, coloured by series, with the unit in the caption.
+        let points = self.points
+        let maxValue = max(points.map { abs($0.value) }.max() ?? 0, 0.000_001)
+        return VStack(alignment: .leading, spacing: 6) {
             if let unit = chart.unit {
                 Text(verbatim: unit)
+                    .scaledFont(.caption2)
+                    .foregroundStyle(.secondary)
             }
-        }
-    }
-
-    @ChartContentBuilder
-    private func mark(_ point: Point, single: Bool) -> some ChartContent {
-        switch chart.kind {
-        case .bar, .pie:
-            bar(point, single: single)
-        case .area:
-            area(point, single: single)
-        default:
-            line(point, single: single)
-        }
-    }
-
-    @ChartContentBuilder
-    private func bar(_ point: Point, single: Bool) -> some ChartContent {
-        let base = BarMark(x: .value(Self.labelName, point.label), y: .value(valueName, point.value))
-        if single {
-            base.foregroundStyle(Color.conduitAccent).cornerRadius(4)
-        } else {
-            base.foregroundStyle(by: .value(Self.seriesName, point.series))
-                .position(by: .value(Self.seriesName, point.series))
-                .cornerRadius(4)
-        }
-    }
-
-    @ChartContentBuilder
-    private func area(_ point: Point, single: Bool) -> some ChartContent {
-        let base = AreaMark(x: .value(Self.labelName, point.label), y: .value(valueName, point.value))
-            .interpolationMethod(.catmullRom)
-        if single {
-            base.foregroundStyle(Color.conduitAccent.opacity(0.35))
-        } else {
-            base.foregroundStyle(by: .value(Self.seriesName, point.series))
-        }
-    }
-
-    @ChartContentBuilder
-    private func line(_ point: Point, single: Bool) -> some ChartContent {
-        let base = LineMark(x: .value(Self.labelName, point.label), y: .value(valueName, point.value))
-            .interpolationMethod(.catmullRom)
-        if single {
-            base.foregroundStyle(Color.conduitAccent).symbol(.circle)
-        } else {
-            base.foregroundStyle(by: .value(Self.seriesName, point.series))
-                .symbol(by: .value(Self.seriesName, point.series))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .bottom, spacing: 8) {
+                    ForEach(points) { point in
+                        VStack(spacing: 4) {
+                            Text(verbatim: point.value.formatted(.number.locale(AppLocalization.formattingLocale)))
+                                .scaledFont(.caption2)
+                                .monospacedDigit()
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(chart.series.count == 1
+                                      ? Color.conduitAccent
+                                      : Self.palette[abs(point.series.hashValue) % Self.palette.count])
+                                .frame(width: 18, height: max(4, 120 * CGFloat(abs(point.value) / maxValue)))
+                            Text(verbatim: point.label)
+                                .scaledFont(.caption2)
+                                .lineLimit(1)
+                                .frame(width: 56)
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
         }
     }
 
@@ -305,11 +286,18 @@ private struct RichChartView: View {
         let values = chart.series.first?.values ?? []
         let total = values.reduce(0, +)
         return HStack(alignment: .center, spacing: 16) {
-            Chart(Array(values.enumerated()), id: \.offset) { index, value in
-                SectorMark(angle: .value(valueName, value), innerRadius: .ratio(0.58), angularInset: 1.5)
-                    .foregroundStyle(Self.palette[index % Self.palette.count])
-                    .cornerRadius(3)
+            ZStack {
+                // A trim-stroked ring: the iOS 15 stand-in for a SectorMark pie.
+                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                    let before = values.prefix(index).reduce(0, +) / max(total, 0.000_001)
+                    let after = (values.prefix(index).reduce(0, +) + value) / max(total, 0.000_001)
+                    Circle()
+                        .trim(from: CGFloat(before), to: CGFloat(after))
+                        .stroke(Self.palette[index % Self.palette.count], lineWidth: 22)
+                        .rotationEffect(.degrees(-90))
+                }
             }
+            .padding(11)
             .frame(width: pieSize, height: pieSize)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {

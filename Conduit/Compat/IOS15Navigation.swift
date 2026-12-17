@@ -1,13 +1,28 @@
 // IOS15Navigation.swift
-// iOS 16 navigation API on iOS 15: the module-level `NavigationStack` alias and
-// the `navigationDestination` modifiers map onto NavigationStackBackport, which
+// iOS 16 navigation API on iOS 15: `NavigationStack` and the
+// `navigationDestination` modifiers map onto NavigationStackBackport, which
 // drives a UINavigationController. The SwiftUI versions are marked iOS 16/17,
 // so at a 15.0 deployment target these are the only candidates.
 
 import SwiftUI
 import NavigationStackBackport
 
-public typealias NavigationStack = NavigationStackBackport.NavigationStack
+public struct NavigationStack<Root: View>: View {
+    private let content: AnyView
+
+    public init(@ViewBuilder root: () -> Root) {
+        content = AnyView(NavigationStackBackport.NavigationStack<NavigationStackBackport.NavigationPath, Root>(root: root))
+    }
+
+    public init<Data>(
+        path: Binding<Data>,
+        @ViewBuilder root: () -> Root
+    ) where Data: MutableCollection, Data: RandomAccessCollection, Data: RangeReplaceableCollection, Data.Element: Hashable {
+        content = AnyView(NavigationStackBackport.NavigationStack(path: path, root: root))
+    }
+
+    public var body: some View { content }
+}
 
 extension View {
     @available(iOS, introduced: 13.0, obsoleted: 16.0)

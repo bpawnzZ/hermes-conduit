@@ -235,10 +235,19 @@ enum ChatStepSummaries {
         guard let text else { return false }
         // From the end: an explanation's listed calls come first and may
         // say anything.
+        let tail: String = {
+            guard let tell = text.range(of: ", tell the user, looking back", options: .backwards) else { return "" }
+            return String(text[tell.upperBound...])
+        }()
+        let wordCount: Int? = {
+            guard let regex = try? NSRegularExpression(pattern: #"at most (\d+) words"#),
+                  let m = regex.firstMatch(in: tail, range: NSRange(tail.startIndex..., in: tail)),
+                  let r = Range(m.range(at: 1), in: tail) else { return nil }
+            return Int(tail[r])
+        }()
         if let tell = text.range(of: ", tell the user, looking back", options: .backwards),
            let lead = text.range(of: "In ", options: .backwards, range: text.startIndex..<tell.lowerBound),
-           let words = text[tell.upperBound...].firstMatch(of: #/at most (\d+) words/#),
-           let count = Int(words.1) {
+           let count = wordCount {
             let language = String(text[lead.upperBound..<tell.lowerBound])
             let bodies: [(String, Int) -> String] = [
                 { questionBody(language: $0, words: $1) },

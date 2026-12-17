@@ -57,7 +57,11 @@ enum PastedText {
     /// stored name, or `-N` after it.
     static func isPastedText(_ name: String) -> Bool {
         let last = (name as NSString).lastPathComponent
-        return last.wholeMatch(of: #/.*pasted_content_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}_[0-9a-f]{6}(?:-\d+)?\.txt/#) != nil
+        let pattern = #".*pasted_content_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}_[0-9a-f]{6}(?:-\d+)?\.txt"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return false }
+        let range = NSRange(last.startIndex..., in: last)
+        guard let match = regex.firstMatch(in: last, range: range) else { return false }
+        return match.range.location == 0 && match.range.length == range.length
     }
 
     static func isPastedText(_ attachment: Attachment) -> Bool {
