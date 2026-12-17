@@ -63,6 +63,10 @@ targets:
       - path: Conduit
         excludes:
           - "Resources/AlternateIcons/**"
+          # AppIntents (iOS 16): Siri Shortcuts, the Focus filter and the
+          # control/widget intents. Not built for the iOS 15 target; see
+          # Conduit/Compat/IOS15FocusFilterStub.swift for the app-side hooks.
+          - "Intents/**"
       - path: Conduit/Resources/AlternateIcons
         buildPhase: resources
       # End-to-end encrypted notifications (#431), shared with the
@@ -72,6 +76,11 @@ targets:
       # session (Shared/GeminiLive, designs/apple-watch-voice-direct.md),
       # shared with the Watch app.
       - path: Shared
+        excludes:
+          - "Widgets/WidgetConfiguration.swift"
+          - "Widgets/TalkControlIntents.swift"
+          - "Widgets/PulseWidgetIntents.swift"
+          - "Widgets/NewChatControlIntent.swift"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.milim.relay
