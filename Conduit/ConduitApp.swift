@@ -452,8 +452,9 @@ struct ConduitApp: App {
         // A chat in a window of its own, opened from the pane beside the
         // open chat (all-live stage 2, AppState+ChatWindows.swift). The
         // first-window guard is RootView's, so it never closes these.
-        WindowGroup(id: V2ChatWindow.sceneID, for: String.self) { key in
-            chatWindowContent(key.wrappedValue)
+        // WindowGroup(id:for:) is iOS 16: one chat window, no value routing.
+        WindowGroup(id: V2ChatWindow.sceneID) {
+            chatWindowContent(nil)
         }
     }
 

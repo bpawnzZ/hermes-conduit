@@ -295,9 +295,11 @@ private final class MarkdownSelectionHighlightView: UIView {
         isOpaque = false
         backgroundColor = .clear
         isUserInteractionEnabled = false
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ConduitAccentTrait.self]) { (view: MarkdownSelectionHighlightView, _: UITraitCollection) in
-            view.refresh()
-        }
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        refresh()
     }
 
     required init?(coder: NSCoder) {
@@ -3348,7 +3350,7 @@ private struct GatewayMediaFileCard: View {
 /// invalid characters without encoding URL delimiters or double-encoding `%XX`.
 enum WebFallbackImageDestination {
     static func resolve(_ value: String) -> URL? {
-        if let strictURL = URL(string: value, encodingInvalidCharacters: false),
+        if let strictURL = URL(string: value) // iOS 15 URL(string:) is the strict parse,
            isValidWebDestination(strictURL) {
             return strictURL
         }

@@ -1747,16 +1747,7 @@ struct BotPortraitCell<MenuContent: View>: View {
                 if case .needsYou(let count) = status {
                     // How many things wait on the person (issue 3845).
                     BotNeedsYouBadge(count: count)
-                        // One small nudge when it first shows, and when more
-                        // comes to need the user.
-                        .keyframeAnimator(initialValue: CGFloat(1), trigger: count) { badge, scale in
-                            badge.scaleEffect(reduceMotion ? 1 : scale)
-                        } keyframes: { _ in
-                            KeyframeTrack {
-                                SpringKeyframe(1.25, duration: 0.15)
-                                SpringKeyframe(1, duration: 0.3)
-                            }
-                        }
+                        // keyframeAnimator is iOS 17: the badge just sits still.
                         .offset(x: 2, y: -2)
                 }
             }

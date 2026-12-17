@@ -577,7 +577,7 @@ final class FloatingLiveCardController: NSObject, ObservableObject {
         pipControllerID = nil
         isPiPActive = false
         isPiPPossible = false
-        displayLayer.sampleBufferRenderer.flush(removingDisplayedImage: true, completionHandler: nil)
+        displayLayer.flushAndRemoveImage()
         deactivatePiPAudioSessionIfOwned()
     }
 
@@ -636,11 +636,10 @@ final class FloatingLiveCardController: NSObject, ObservableObject {
         renderer.scale = 2.0
         guard let image = renderer.uiImage,
               let sampleBuffer = FloatingLiveCardPixelBuffer.makeSampleBuffer(from: image) else { return }
-        let bufferRenderer = displayLayer.sampleBufferRenderer
-        if bufferRenderer.status == .failed {
-            bufferRenderer.flush()
+        if displayLayer.status == .failed {
+            displayLayer.flush()
         }
-        bufferRenderer.enqueue(sampleBuffer)
+        displayLayer.enqueue(sampleBuffer)
         prefetchUncachedPiPImagesIfNeeded(for: state.card)
     }
 

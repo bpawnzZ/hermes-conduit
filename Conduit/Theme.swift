@@ -244,36 +244,16 @@ extension CustomAccentColor {
 
 /// Carries the accent choice through UIKit traits, so the dynamic accent
 /// colours resolve it wherever they draw, SwiftUI and UIKit alike.
-struct ConduitAccentTrait: UITraitDefinition {
-    static let defaultValue = ConduitAccent.defaultValue
-    static let affectsColorAppearance = true
-    static let name = "ConduitAccent"
-}
-
-extension UITraitCollection {
-    var conduitAccent: ConduitAccent { self[ConduitAccentTrait.self] }
-}
-
-extension UIMutableTraits {
-    var conduitAccent: ConduitAccent {
-        get { self[ConduitAccentTrait.self] }
-        set { self[ConduitAccentTrait.self] = newValue }
-    }
+/// The accent chosen in Settings, for the dynamic UIKit colours. iOS 15 has
+/// no custom traits (UITraitDefinition is iOS 17): a plain static holds it.
+enum ConduitAccentStore {
+    static var current: ConduitAccent = ConduitAccent.defaultValue
 }
 
 private struct ConduitAccentEnvironmentKey: EnvironmentKey {
     static let defaultValue = ConduitAccent.defaultValue
 }
 
-extension ConduitAccentEnvironmentKey: UITraitBridgedEnvironmentKey {
-    static func read(from traitCollection: UITraitCollection) -> ConduitAccent {
-        traitCollection.conduitAccent
-    }
-
-    static func write(to mutableTraits: inout UIMutableTraits, value: ConduitAccent) {
-        mutableTraits.conduitAccent = value
-    }
-}
 
 extension EnvironmentValues {
     /// Set once at the root from the saved choice.
@@ -285,21 +265,21 @@ extension EnvironmentValues {
 
 extension UIColor {
     static let conduitAccent = UIColor { traits in
-        traits.conduitAccent.color(dark: traits.userInterfaceStyle == .dark)
+        ConduitAccentStore.current.color(dark: traits.userInterfaceStyle == .dark)
     }
 
     /// See ConduitAccent.selectionColorOnBubble.
-    static let conduitSelectionOnAccent = UIColor { traits in
-        traits.conduitAccent.selectionColorOnBubble
+    static let conduitSelectionOnAccent = UIColor { _ in
+        ConduitAccentStore.current.selectionColorOnBubble
     }
 
     /// A sent bubble's fill, top-leading and bottom-trailing stops. See
     /// ConduitAccent.bubbleColor.
-    static let conduitUserBubble = UIColor { traits in
-        traits.conduitAccent.bubbleColor
+    static let conduitUserBubble = UIColor { _ in
+        ConduitAccentStore.current.bubbleColor
     }
-    static let conduitUserBubbleShade = UIColor { traits in
-        traits.conduitAccent.bubbleShadeColor
+    static let conduitUserBubbleShade = UIColor { _ in
+        ConduitAccentStore.current.bubbleShadeColor
     }
 
     /// WCAG relative luminance of an sRGB colour.
@@ -935,32 +915,14 @@ struct WindowAccentTint: UIViewRepresentable {
             didSet { if choice != oldValue { applyTint() } }
         }
 
-        private weak var observedWindow: UIWindow?
-        private var styleRegistration: (any UITraitChangeRegistration)?
-
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            if observedWindow !== window {
-                if let styleRegistration { observedWindow?.unregisterForTraitChanges(styleRegistration) }
-                styleRegistration = window?.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindow, _: UITraitCollection) in
-                    self?.applyTint()
-                }
-                observedWindow = window
-            }
             applyTint()
         }
 
         private func applyTint() {
             guard let window else { return }
-            // Screens presented over the root (sheets: the full message
-            // editor) inherit their traits from the window, not from the
-            // root's environment, so without this their accent colours
-            // resolve the default amber (#920).
-            // Reading an override that was never set throws, so ask first.
-            let overrides = window.traitOverrides
-            if !overrides.contains(ConduitAccentTrait.self) || overrides.conduitAccent != choice {
-                window.traitOverrides.conduitAccent = choice
-            }
+            ConduitAccentStore.current = choice
             window.tintColor = choice.color(dark: window.traitCollection.userInterfaceStyle == .dark)
         }
     }

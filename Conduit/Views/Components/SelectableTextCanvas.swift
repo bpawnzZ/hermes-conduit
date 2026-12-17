@@ -47,13 +47,11 @@ final class SelectableTextCanvas: UIView {
         // stay targets (SelectableTextViewHostView.accessibilityElements).
         isAccessibilityElement = false
         accessibilityElementsHidden = true
-        registerForTraitChanges([
-            UITraitUserInterfaceStyle.self,
-            UITraitAccessibilityContrast.self,
-            UITraitDisplayScale.self,
-        ]) { (canvas: SelectableTextCanvas, _: UITraitCollection) in
-            canvas.redrawTiles()
-        }
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        redrawTiles()
     }
 
     @available(*, unavailable)

@@ -211,36 +211,27 @@ struct RichTableCard: View {
                 let rows = sort.map { table.sorted(by: $0.column, ascending: $0.ascending) } ?? table.rows
                 let shown = showsAll ? rows : Array(rows.prefix(Self.shownRows))
                 ScrollView(.horizontal, showsIndicators: true) {
-                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
-                        GridRow {
+                    // Grid/GridRow are iOS 16: rows of HStacks instead.
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 16) {
                             ForEach(Array(table.columns.enumerated()), id: \.offset) { column, name in
                                 header(name, column: column, numeric: table.isNumeric(column))
                             }
                         }
                         Divider()
                         ForEach(Array(shown.enumerated()), id: \.offset) { _, row in
-                            GridRow {
+                            HStack(alignment: .firstTextBaseline, spacing: 16) {
                                 ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
                                     Text(verbatim: cell)
                                         .scaledFont(.subheadline)
                                         .monospacedDigit()
                                         .foregroundStyle(cell == RichCardSchema.blankCell ? Color.secondary : Color.primary)
                                         .frame(maxWidth: 220, alignment: table.isNumeric(column) ? .trailing : .leading)
-                                        .gridColumnAlignment(table.isNumeric(column) ? .trailing : .leading)
                                 }
                             }
                         }
                     }
                     .padding(.vertical, 2)
-                }
-                .onScrollGeometryChange(for: HiddenEdges.self) { geometry in
-                    HiddenEdges(
-                        offset: geometry.contentOffset.x + geometry.contentInsets.leading,
-                        visibleWidth: geometry.containerSize.width,
-                        contentWidth: geometry.contentSize.width
-                    )
-                } action: { _, edges in
-                    hiddenEdges = edges
                 }
                 .mask { edgeFade }
                 if rows.count > Self.shownRows {
