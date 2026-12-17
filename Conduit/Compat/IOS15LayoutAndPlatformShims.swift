@@ -9,20 +9,20 @@ import UIKit
 // MARK: - AnyLayout / HStackLayout / VStackLayout (iOS 16)
 
 public struct HStackLayout: Equatable {
-    public var alignment: HorizontalAlignment
+    public var alignment: VerticalAlignment
     public var spacing: CGFloat?
 
-    public init(alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil) {
+    public init(alignment: VerticalAlignment = .center, spacing: CGFloat? = nil) {
         self.alignment = alignment
         self.spacing = spacing
     }
 }
 
 public struct VStackLayout: Equatable {
-    public var alignment: VerticalAlignment
+    public var alignment: HorizontalAlignment
     public var spacing: CGFloat?
 
-    public init(alignment: VerticalAlignment = .center, spacing: CGFloat? = nil) {
+    public init(alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil) {
         self.alignment = alignment
         self.spacing = spacing
     }
@@ -152,4 +152,17 @@ extension UIViewController {
     public func setNeedsUpdateOfSupportedInterfaceOrientations() {
         setNeedsStatusBarAppearanceUpdate()
     }
+}
+
+// MARK: - MenuStyle.button (iOS 16)
+
+public struct IOS15ButtonMenuStyle: MenuStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View {
+        DefaultMenuStyle().makeBody(configuration: configuration)
+    }
+}
+
+extension MenuStyle where Self == IOS15ButtonMenuStyle {
+    public static var button: IOS15ButtonMenuStyle { IOS15ButtonMenuStyle() }
 }
