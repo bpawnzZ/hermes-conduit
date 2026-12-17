@@ -105,8 +105,8 @@ enum WakeSpeechLocale {
 
     /// Whether the language `identifier` is written in `script`.
     static func writes(_ script: Script, _ identifier: String) -> Bool {
-        let language = Locale(identifier: identifier).language
-        guard let code = Locale.Language(identifier: language.maximalIdentifier).script?.identifier else {
+        let language = Locale(identifier: identifier).ios15Language
+        guard let code = IOS15Language(identifier: language.maximalIdentifier).script?.identifier else {
             return false
         }
         return script.localeScripts.contains(code)

@@ -36,8 +36,8 @@ enum WidgetLocalization {
             return Locale(identifier: language)
         }
         guard let shown else { return device }
-        let deviceLanguage = Locale.Language(identifier: device.language.maximalIdentifier)
-        let ui = Locale.Language(identifier: Locale.Language(identifier: shown).maximalIdentifier)
+        let deviceLanguage = IOS15Language(identifier: device.ios15Language.maximalIdentifier)
+        let ui = IOS15Language(identifier: IOS15Language(identifier: shown).maximalIdentifier)
         let same = deviceLanguage.languageCode == ui.languageCode && deviceLanguage.script == ui.script
         return same ? device : Locale(identifier: shown)
     }

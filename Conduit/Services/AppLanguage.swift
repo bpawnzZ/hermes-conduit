@@ -258,8 +258,8 @@ enum AppLocalization {
     nonisolated static var formattingLocale: Locale {
         if let pinned = AppLanguage.current.locale { return pinned }
         let shown = Bundle.main.preferredLocalizations.first ?? AppLocalizations.main.source
-        let device = Locale.Language(identifier: Locale.current.language.maximalIdentifier)
-        let ui = Locale.Language(identifier: Locale.Language(identifier: shown).maximalIdentifier)
+        let device = IOS15Language(identifier: Locale.current.ios15Language.maximalIdentifier)
+        let ui = IOS15Language(identifier: IOS15Language(identifier: shown).maximalIdentifier)
         // Script too: a Traditional Chinese phone showing the Simplified UI
         // formats as Simplified.
         let same = device.languageCode == ui.languageCode && device.script == ui.script

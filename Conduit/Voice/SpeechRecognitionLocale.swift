@@ -45,13 +45,13 @@ enum SpeechRecognitionLocale {
         supported: Set<Locale>,
         accepts: (Locale) -> Bool
     ) -> Locale? {
-        guard let language = wanted.language.languageCode else { return nil }
+        guard let language = wanted.ios15Language.languageCode else { return nil }
         let script = maximal(wanted).script
         // Same language and writing system: zh-Hans never picks zh-TW. An
         // unknown script matches any.
         let candidates = supported
             .filter { candidate in
-                candidate.language.languageCode == language
+                candidate.ios15Language.languageCode == language
                     && (script == nil || maximal(candidate).script == nil || maximal(candidate).script == script)
             }
             .filter(accepts)
@@ -60,9 +60,9 @@ enum SpeechRecognitionLocale {
         // The person's own region first, then the device region, then the
         // language's home region (ru → ru-RU, en → en-US).
         let home = Locale(identifier: script.map { "\(language.identifier)-\($0.identifier)" } ?? language.identifier)
-        let regions = [wanted.region, current.region, maximal(home).region].compactMap { $0 }
+        let regions = [wanted.ios15Region, current.ios15Region, maximal(home).region].compactMap { $0 }
         for region in regions {
-            if let match = candidates.first(where: { $0.region == region }) {
+            if let match = candidates.first(where: { $0.ios15Region == region }) {
                 return match
             }
         }
@@ -71,7 +71,7 @@ enum SpeechRecognitionLocale {
 
     /// The language with its likely script and region filled in
     /// (ru → ru-Cyrl-RU, zh-Hant → zh-Hant-TW).
-    private static func maximal(_ locale: Locale) -> Locale.Language {
-        Locale.Language(identifier: locale.language.maximalIdentifier)
+    private static func maximal(_ locale: Locale) -> IOS15Language {
+        IOS15Language(identifier: locale.ios15Language.maximalIdentifier)
     }
 }

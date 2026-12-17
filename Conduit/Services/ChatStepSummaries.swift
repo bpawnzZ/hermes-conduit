@@ -266,7 +266,7 @@ enum ChatStepSummaries {
     /// The app's language, named in English for the question.
     static var languageName: String {
         let locale = AppLocalization.formattingLocale
-        let code = locale.language.languageCode?.identifier ?? "en"
+        let code = locale.ios15Language.languageCode?.identifier ?? "en"
         return Locale(identifier: "en_US").localizedString(forLanguageCode: code) ?? "English"
     }
 

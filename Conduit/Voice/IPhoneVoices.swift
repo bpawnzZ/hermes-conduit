@@ -255,7 +255,7 @@ enum IPhoneVoices {
         let chosen = chosenVoice(for: language)
         // The region breaks ties between equally good voices, so it's part
         // of the key too.
-        let region = Locale.current.region?.identifier
+        let region = Locale.current.ios15Region?.identifier
         let key = "\(language)|\(chosen ?? "")|\(region ?? "")"
         if let found = foundVoices[key] { return found.voice }
         if let finding = findingVoices[key] {

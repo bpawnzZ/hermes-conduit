@@ -364,14 +364,14 @@ final class OnDeviceSpeechStream: VoiceSpeechStream {
     /// an app in Traditional Chinese speaks short replies with a Traditional
     /// voice.
     nonisolated static func speechLanguage(of locale: Locale) -> String? {
-        guard let code = locale.language.languageCode?.identifier else { return nil }
+        guard let code = locale.ios15Language.languageCode?.identifier else { return nil }
         guard code == "zh" else { return detectedTag(code) }
         // A script named outright wins over the region (zh-Hans-HK is Simplified).
-        switch locale.language.script?.identifier {
+        switch locale.ios15Language.script?.identifier {
         case "Hant": return "zh-TW"
         case "Hans": return "zh-CN"
         default:
-            return ["TW", "HK", "MO"].contains(locale.language.region?.identifier ?? "") ? "zh-TW" : "zh-CN"
+            return ["TW", "HK", "MO"].contains(locale.ios15Language.region?.identifier ?? "") ? "zh-TW" : "zh-CN"
         }
     }
 }

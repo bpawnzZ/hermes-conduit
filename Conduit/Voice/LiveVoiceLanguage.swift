@@ -36,7 +36,7 @@ enum LiveVoiceLanguage {
     /// the model reads it whatever language it was trained on most.
     static func name(of language: String) -> String? {
         let english = Locale(identifier: "en")
-        let tag = Locale.Language(identifier: language)
+        let tag = IOS15Language(identifier: language)
         guard let code = tag.languageCode?.identifier,
               let name = english.localizedString(forLanguageCode: code) else { return nil }
         guard code == "zh" else { return name }

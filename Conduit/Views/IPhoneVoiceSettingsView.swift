@@ -142,7 +142,7 @@ struct IPhoneVoiceSettingsView: View {
         let automatic = IPhoneVoices.best(
             candidates,
             wanted: language,
-            region: Locale.current.region?.identifier,
+            region: Locale.current.ios15Region?.identifier,
             systemDefault: systemDefault
         )
         let automaticTitle = automatic.map { AppLocalization.string("Automatic (\(title(for: $0)))", table: .voice) }
@@ -165,7 +165,7 @@ struct IPhoneVoiceSettingsView: View {
         if IPhoneVoices.isCantonese(voice.language) {
             // Listed with Traditional Chinese's Mandarin voices: say which speaks Cantonese.
             name += " · " + (displayLocale.localizedString(forLanguageCode: "yue") ?? "Cantonese")
-        } else if showsRegion, let region = Locale(identifier: voice.language).region?.identifier,
+        } else if showsRegion, let region = Locale(identifier: voice.language).ios15Region?.identifier,
                   let regionName = displayLocale.localizedString(forRegionCode: region) {
             name += " · " + regionName
         }
