@@ -225,6 +225,16 @@ public struct LabeledContent<Label: View, Content: View>: View {
         self.content = content()
     }
 
+    public init(_ title: LocalizedStringKey, value: String) where Label == Text, Content == Text {
+        self.label = Text(title)
+        self.content = Text(value)
+    }
+
+    public init<S: StringProtocol>(_ title: S, value: String) where Label == Text, Content == Text {
+        self.label = Text(title)
+        self.content = Text(value)
+    }
+
     public var body: some View {
         HStack {
             label
