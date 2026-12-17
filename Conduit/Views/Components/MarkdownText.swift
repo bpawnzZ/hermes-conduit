@@ -3350,7 +3350,7 @@ private struct GatewayMediaFileCard: View {
 /// invalid characters without encoding URL delimiters or double-encoding `%XX`.
 enum WebFallbackImageDestination {
     static func resolve(_ value: String) -> URL? {
-        if let strictURL = URL(string: value) // iOS 15 URL(string:) is the strict parse,
+        if let strictURL = URL(string: value),
            isValidWebDestination(strictURL) {
             return strictURL
         }
