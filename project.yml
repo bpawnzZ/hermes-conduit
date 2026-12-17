@@ -33,6 +33,11 @@ settings:
     # through scripts/l10n.py instead.
     SWIFT_EMIT_LOC_STRINGS: NO
 packages:
+  # NavigationStack / navigationDestination / NavigationLink(value:) on iOS 15
+  # (iOS 16 API): UINavigationController-based backport, MIT.
+  NavigationStackBackport:
+    url: https://github.com/lm/navigation-stack-backport
+    exactVersion: 1.1.0
   # GPT-Live voice runs over WebRTC; Apple ships no WebRTC stack. Prebuilt
   # Google WebRTC as a binary xcframework, pinned to an exact release.
   WebRTC:
@@ -86,6 +91,7 @@ targets:
       - package: WebRTC
       - package: SwiftMath
       - package: SwiftTerm
+      - package: NavigationStackBackport
       # Image Playground makes bot, profile and group pictures on iOS 18.1+
       # (ImagePlaygroundPicture.swift); weak, since iOS 18.0 has none (it came with 18.1).
       - sdk: ImagePlayground.framework

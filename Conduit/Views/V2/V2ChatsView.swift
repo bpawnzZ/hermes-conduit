@@ -3138,7 +3138,7 @@ struct V2ChatsView: View {
     }
 
     private func projectRow(_ project: ProjectSummary, isUnread: Bool, shown: [ProjectSummary]) -> some View {
-        NavigationLink(value: V2Route.project(project)) {
+        NavigationStackBackport.NavigationLink(value: V2Route.project(project)) {
             V2ProjectRow(project: project, runningCount: runningCount(project), isUnread: isUnread,
                          profiles: appState.isAllProfilesChatsOn ? project.listedProfiles : nil)
         }

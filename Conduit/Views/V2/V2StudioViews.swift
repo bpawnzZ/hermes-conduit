@@ -644,7 +644,7 @@ struct V2StudioScreen: View {
             }
         case .loaded:
             List(model.films) { film in
-                NavigationLink(value: film) {
+                NavigationStackBackport.NavigationLink(value: film) {
                     StudioFilmRow(film: film)
                 }
             }

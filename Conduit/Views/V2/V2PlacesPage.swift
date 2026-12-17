@@ -402,10 +402,10 @@ struct V2PlacesPage: View {
                 Haptics.selection()
                 studio = StudioOpening(film: nil)
             } label: { label() }
-        case .pulse: NavigationLink(value: V2Route.pulse) { label() }
-        case .artifacts: NavigationLink(value: V2Route.artifacts) { label() }
-        case .inbox: NavigationLink(value: V2Route.inbox) { label() }
-        case .pages: NavigationLink(value: V2Route.pages) { label() }
+        case .pulse: NavigationStackBackport.NavigationLink(value: V2Route.pulse) { label() }
+        case .artifacts: NavigationStackBackport.NavigationLink(value: V2Route.artifacts) { label() }
+        case .inbox: NavigationStackBackport.NavigationLink(value: V2Route.inbox) { label() }
+        case .pages: NavigationStackBackport.NavigationLink(value: V2Route.pages) { label() }
         }
     }
 
@@ -654,7 +654,7 @@ struct V2PlacesPage: View {
     private var artifactsLook: some View {
         HStack(spacing: 8) {
             ForEach(model.artifacts ?? [], id: \.id) { item in
-                NavigationLink(value: V2Route.artifacts) {
+                NavigationStackBackport.NavigationLink(value: V2Route.artifacts) {
                     artifactTile(item)
                         .aspectRatio(1, contentMode: .fit)
                         .frame(maxWidth: .infinity)

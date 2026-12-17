@@ -23,6 +23,19 @@ extension View {
     ) -> some View {
         modifier(IOS15OnChangeModifier(value: value, initial: initial, action: action))
     }
+
+    /// iOS 17 also has a one-argument `onChange`; without it the compiler ranks
+    /// the deprecated iOS 14 `onChange(of:perform:)` below SwiftUI's iOS 17
+    /// overload and errors on the availability.
+    @available(iOS, introduced: 13.0, obsoleted: 17.0)
+    @warn_unqualified_access
+    public func onChange<V: Equatable>(
+        of value: V,
+        initial: Bool = false,
+        _ action: @escaping (_ newValue: V) -> Void
+    ) -> some View {
+        modifier(IOS15OnChangeModifier(value: value, initial: initial, action: { _, new in action(new) }))
+    }
 }
 
 private struct IOS15OnChangeModifier<V: Equatable>: ViewModifier {

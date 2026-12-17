@@ -4962,7 +4962,7 @@ private struct NotificationsSettingsDetail: View {
 
     /// A row that opens Settings > Conduit plugin.
     private func pluginPageLink(_ title: String) -> some View {
-        NavigationLink(value: SettingsDestination.conduitPlugin) {
+        NavigationStackBackport.NavigationLink(value: SettingsDestination.conduitPlugin) {
             HStack(spacing: 10) {
                 Image(systemName: "puzzlepiece.extension")
                     .foregroundStyle(.orange)
