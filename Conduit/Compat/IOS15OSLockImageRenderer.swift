@@ -47,15 +47,16 @@ public final class ImageRenderer<Content: View> {
     private let content: Content
     public var scale: CGFloat = UIScreen.main.scale
     public var isOpaque: Bool = false
-    public var proposedSize: ProposedViewSize = .unspecified
+    /// No ProposedViewSize on iOS 15: the caller's canvas size, or the screen.
+    public var renderSize: CGSize = UIScreen.main.bounds.size
 
     public init(content: Content) { self.content = content }
 
     public var uiImage: UIImage? {
-        let renderer = UIGraphicsImageRenderer(size: proposedSize.size, format: format)
+        let renderer = UIGraphicsImageRenderer(size: renderSize, format: format)
         return renderer.image { _ in
             let controller = UIHostingController(rootView: content)
-            controller.view.bounds = CGRect(origin: .zero, size: proposedSize.size)
+            controller.view.bounds = CGRect(origin: .zero, size: renderSize)
             controller.view.backgroundColor = .clear
             controller.view.isOpaque = isOpaque
             controller.view.layoutIfNeeded()
@@ -70,23 +71,5 @@ public final class ImageRenderer<Content: View> {
         format.scale = scale
         format.opaque = isOpaque
         return format
-    }
-}
-
-public struct ProposedViewSize: Equatable {
-    public var width: CGFloat?
-    public var height: CGFloat?
-
-    public init(width: CGFloat? = nil, height: CGFloat? = nil) {
-        self.width = width
-        self.height = height
-    }
-
-    public static let unspecified = ProposedViewSize()
-    public static let zero = ProposedViewSize(width: 0, height: 0)
-    public static let infinity = ProposedViewSize(width: .infinity, height: .infinity)
-
-    public var size: CGSize {
-        CGSize(width: width ?? 0, height: height ?? 0)
     }
 }
