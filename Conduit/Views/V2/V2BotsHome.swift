@@ -14,7 +14,6 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
-import TipKit
 
 /// A sheet over Bots Home (an overview, Reorder Bots, a new room or bot)
 /// covers its grid: the portraits keep still under it, and a finish waits
@@ -870,7 +869,7 @@ enum BotPortraitRoom: Equatable {
 /// when it's closed, a bot is dragged, Reorder Bots opens or a room is begun.
 struct BotsHomeGesturesTip: Tip {
     /// Bots Home shows two or more bots, so there's something to arrange.
-    @Parameter static var hasBotsToArrange: Bool = false
+    static var hasBotsToArrange = false
 
     var title: Text { Text(AppLocalization.string("Arrange your bots", table: .bots)) }
 
@@ -882,10 +881,6 @@ struct BotsHomeGesturesTip: Tip {
     }
 
     var image: Image? { Image(systemName: "hand.draw") }
-
-    var rules: [Rule] {
-        [#Rule(Self.$hasBotsToArrange) { $0 == true }]
-    }
 
     /// UI tests and the App Store screenshots run without tips, and without
     /// the inline hints that do a tip's job (the empty Group Chats' line),

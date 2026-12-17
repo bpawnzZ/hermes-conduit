@@ -10,7 +10,6 @@
 //
 
 import SwiftUI
-import TipKit
 import UIKit
 import UniformTypeIdentifiers
 

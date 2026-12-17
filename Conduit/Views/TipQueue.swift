@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 /// Conduit's tips take turns (Eric, 2026-12-05: the avatar shape's tip never
 /// showed for him, under the plugin update notice). A tip's card shows only

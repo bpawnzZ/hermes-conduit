@@ -204,7 +204,14 @@ final class LiveTurnActivities {
     /// 14 has none for iPhone and iPad apps, so nothing may touch it there
     /// (issue 1877: Conduit didn't launch on Sonoma).
     static let shared: LiveTurnActivities? = isAvailable ? LiveTurnActivities() : nil
-    nonisolated static var isAvailable: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
+    /// Live Activities start at iOS 16.2: the iOS 15 build's ActivityKit is an
+    /// inert shadow, so the feature is off and `shared` stays nil.
+    nonisolated static var isAvailable: Bool {
+        if #available(iOS 16.2, *) {
+            return !ProcessInfo.processInfo.isiOSAppOnMac
+        }
+        return false
+    }
     /// Settings > Notifications "Progress on the Lock Screen"; on unless
     /// turned off.
     nonisolated static let enabledDefaultsKey = "conduit.liveActivities.enabled"

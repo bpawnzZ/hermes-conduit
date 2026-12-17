@@ -8,7 +8,6 @@
 //
 
 import SwiftUI
-import TipKit
 
 /// The outline of every bot face and group room icon, picked in Settings >
 /// Appearance > Face shape: a squircle (the default, corner radius 28.57% of

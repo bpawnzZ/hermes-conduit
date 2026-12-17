@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 /// The Bots roster. Every row is a Hermes profile; selecting one resolves
 /// (or, only when genuinely missing, creates) the profile's ONE canonical

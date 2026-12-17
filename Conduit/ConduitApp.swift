@@ -8,7 +8,6 @@
 
 import Combine
 import SwiftUI
-import TipKit
 import UIKit
 import UserNotifications
 import os
