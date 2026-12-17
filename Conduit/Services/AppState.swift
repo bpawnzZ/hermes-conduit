@@ -4283,7 +4283,7 @@ final class AppState: ObservableObject {
         // iOS 15 SwiftUI does no Observation tracking: the backported module
         // reports every @Observable mutation, and AppState (the environment
         // object nearly every view reads) republishes it so views refresh.
-        ObservationMutationHook.handler = { [weak self] in
+        ObservationMutationHook.add { [weak self] in
             guard let self else { return }
             if Thread.isMainThread {
                 self.objectWillChange.send()

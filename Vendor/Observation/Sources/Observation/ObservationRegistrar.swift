@@ -2,8 +2,16 @@
 /// tracking of its own, so the app hooks this to AppState's objectWillChange
 /// to refresh views that read @Observable state.
 public enum ObservationMutationHook {
-  public static var handler: (@Sendable () -> Void)?
-  static func notify() { handler?() }
+  private static let handlers = _ManagedCriticalState<[@Sendable () -> Void]>([])
+
+  public static func add(_ handler: @escaping @Sendable () -> Void) {
+    handlers.withCriticalRegion { $0.append(handler) }
+  }
+
+  static func notify() {
+    let current = handlers.withCriticalRegion { $0 }
+    for handler in current { handler() }
+  }
 }
 
 //===----------------------------------------------------------------------===//

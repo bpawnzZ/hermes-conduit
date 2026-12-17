@@ -829,27 +829,27 @@ struct KanbanView: View {
         }
         .sheet(item: $selectedTask) { task in
             KanbanTaskDetailView(task: task)
-                .environment(store)
+                .environmentObject(store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showNewTask) {
             KanbanTaskComposerView(initialStatus: newTaskStatus, expectedContext: newTaskContext)
-                .environment(store)
+                .environmentObject(store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showOrchestrationSettings) {
             KanbanOrchestrationSettingsSheet()
-                .environment(store)
+                .environmentObject(store)
                 .foldAwareDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showProfileRouting) {
             KanbanProfileRoutingScreen()
-                .environment(store)
+                .environmentObject(store)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
@@ -859,14 +859,14 @@ struct KanbanView: View {
             // no loaded metadata exists.
             if let board = loadedBoardMetadata {
                 KanbanBoardEditorView(mode: .settings(board: board), includeArchived: includeArchived)
-                    .environment(store)
+                    .environmentObject(store)
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
             }
         }
         .sheet(isPresented: $showNewBoard) {
             KanbanBoardEditorView(mode: .create, includeArchived: includeArchived)
-                .environment(store)
+                .environmentObject(store)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
@@ -877,7 +877,7 @@ struct KanbanView: View {
                 tenantFilter: $tenantFilter,
                 groupRunningByProfile: Binding(get: { groupRunningByProfile }, set: { groupRunningByProfile = $0 })
             )
-            .environment(store)
+            .environmentObject(store)
             .foldAwareDetents([.medium])
             .presentationDragIndicator(.visible)
         }

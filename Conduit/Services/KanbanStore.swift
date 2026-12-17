@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import Combine
 import Observation
 import SwiftUI
 
@@ -25,7 +26,10 @@ struct KanbanBoardContextStamp: Equatable {
 
 @MainActor
 @Observable
-final class KanbanStore {
+final class KanbanStore: ObservableObject {
+    /// SwiftUI on iOS 15 only observes ObservableObject: the Observation
+    /// mutation hook pings this so views holding the store redraw.
+    let objectWillChange = ObservableObjectPublisher()
     static let selectedBoardKey = "conduit.kanbanBoardSlug"
 
     private(set) var boards: [KanbanBoardMetadata] = []
@@ -96,7 +100,13 @@ final class KanbanStore {
         self.defaults = defaults
         self.makeService = serviceFactory ?? { KanbanService(requester: $0) }
         self.keepsBoardPick = keepsBoardPick
-    }
+    
+        ObservationMutationHook.add { [weak self] in
+            guard let self else { return }
+            if Thread.isMainThread { self.objectWillChange.send() }
+            else { DispatchQueue.main.async { self.objectWillChange.send() } }
+        }
+}
 
     var effectiveBoardSlug: String? {
         selectedBoardSlug.isEmpty ? nil : selectedBoardSlug
