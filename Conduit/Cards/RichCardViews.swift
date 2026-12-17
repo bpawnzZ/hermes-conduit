@@ -847,8 +847,6 @@ struct RichMapScreen: View {
     var mode: RichCard.TravelMode = .driving
 
     @Environment(\.dismiss) private var dismiss
-    @State private var selection: Int?
-    @State private var scene: MKLookAroundScene?
 
     init(card: RichCard, matches: [RichPlaceMatch?], route: MKRoute?) {
         places = card.places
@@ -871,31 +869,30 @@ struct RichMapScreen: View {
 
     var body: some View {
         NavigationStack {
-            Map(initialPosition: initialPosition, selection: $selection) {
-                ForEach(places, id: \.index) { place in
-                    if let match = match(place) {
-                        Marker(match.name, systemImage: match.symbol, coordinate: match.coordinate)
-                            .tint(Color.conduitAccent)
-                            .tag(place.index)
+            // The iOS 17 Map API (Map(position:), Marker, MapPolyline,
+            // LookAroundPreview) is not on iOS 15: the places are listed
+            // instead of drawn on a map.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(places, id: \.index) { place in
+                        if let match = match(place) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(verbatim: match.name)
+                                    .scaledFont(.headline)
+                                RichPlaceWhere(match: match, looked: false)
+                                RichPlaceFacts(place: place)
+                                if match.isVerified {
+                                    RichPlaceActions(match: match, mode: mode)
+                                }
+                            }
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        }
                     }
                 }
-                if let route {
-                    MapPolyline(route.polyline)
-                        .stroke(Color.conduitAccent, lineWidth: 5)
-                }
-                if RichPlaceLookup.canUseLocation {
-                    UserAnnotation()
-                }
-            }
-            .mapControls {
-                MapUserLocationButton()
-                MapCompass()
-                MapScaleView()
-            }
-            .safeAreaInset(edge: .bottom) {
-                if let selected = selectedMatch {
-                    selectedPanel(selected)
-                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
             }
             .navigationTitle(Text(verbatim: title ?? ""))
             .navigationBarTitleDisplayMode(.inline)
@@ -904,63 +901,11 @@ struct RichMapScreen: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .onAppear {
-                if places.count == 1 || selection == nil { selection = places.first(where: { match($0) != nil })?.index }
-            }
-            .task(id: selection) { await lookAround() }
         }
-    }
-
-    private var initialPosition: MapCameraPosition {
-        let coordinates = places.compactMap { matches[$0.index]?.coordinate }
-        guard !coordinates.isEmpty else { return .automatic }
-        return .region(RichMapSnapshot.region(fitting: coordinates, route: route?.polyline))
     }
 
     private func match(_ place: RichPlace) -> RichPlaceMatch? {
         matches[place.index]
-    }
-
-    private var selectedMatch: (place: RichPlace, match: RichPlaceMatch)? {
-        guard let selection, let place = places.first(where: { $0.index == selection }), let match = match(place) else {
-            return nil
-        }
-        return (place, match)
-    }
-
-    private func selectedPanel(_ selected: (place: RichPlace, match: RichPlaceMatch)) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let scene {
-                LookAroundPreview(initialScene: scene)
-                    .frame(height: 130)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .accessibilityLabel(Text("Look Around"))
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verbatim: selected.match.name)
-                    .scaledFont(.headline)
-                RichPlaceWhere(match: selected.match, looked: true)
-            }
-            RichPlaceFacts(place: selected.place)
-            if selected.match.isVerified {
-                RichPlaceActions(match: selected.match, mode: mode)
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .padding(.horizontal, 12)
-        .padding(.bottom, 8)
-    }
-
-    private func lookAround() async {
-        scene = nil
-        guard let selected = selectedMatch, selected.match.isVerified else { return }
-        let request = MKLookAroundSceneRequest(mapItem: selected.match.item)
-        let found = try? await request.scene
-        // Another place was picked meanwhile; its own task fills the scene.
-        guard !Task.isCancelled else { return }
-        scene = found
     }
 }
 

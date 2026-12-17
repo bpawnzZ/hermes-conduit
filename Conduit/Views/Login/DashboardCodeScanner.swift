@@ -180,6 +180,11 @@ struct DashboardCodeScannerSheet: View {
     /// Asks for the camera first when it hasn't been decided, so the
     /// scanner never opens on a black screen.
     private func checkAccess() async {
+        // VisionKit's DataScannerViewController is iOS 16: no scanner here.
+        guard #available(iOS 16.0, *) else {
+            access = .unsupported
+            return
+        }
         guard DataScannerViewController.isSupported else {
             access = .unsupported
             return
@@ -196,81 +201,13 @@ struct DashboardCodeScannerSheet: View {
     }
 }
 
-/// VisionKit's live scanner: a QR code is taken as soon as it is seen; a
-/// URL in text waits for a tap, so a half-read line is never used.
-struct DashboardCodeScanner: UIViewControllerRepresentable {
-    private static let logger = Logger(subsystem: "com.milim.relay", category: "login")
+/// VisionKit's DataScannerViewController is iOS 16. The iOS 15 build has no
+/// camera scanner: `checkAccess` reports `.unsupported` and the sheet shows
+/// its "this device can't scan codes" notice, so this draws nothing.
+struct DashboardCodeScanner: View {
     let onRead: (String) -> Void
 
-    func makeUIViewController(context: Context) -> DataScannerViewController {
-        let scanner = DataScannerViewController(
-            recognizedDataTypes: [.barcode(symbologies: [.qr]), .text(textContentType: .URL)],
-            qualityLevel: .balanced,
-            recognizesMultipleItems: true,
-            isHighFrameRateTrackingEnabled: false,
-            isPinchToZoomEnabled: true,
-            isGuidanceEnabled: true,
-            isHighlightingEnabled: true
-        )
-        scanner.delegate = context.coordinator
-        return scanner
-    }
-
-    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
-        context.coordinator.onRead = onRead
-        if !scanner.isScanning {
-            do {
-                try scanner.startScanning()
-            } catch {
-                // The sheet checked the camera first, so this is rare; the
-                // next update tries again.
-                Self.logger.error("Code scanner didn't start: \(String(describing: type(of: error)), privacy: .public)")
-            }
-        }
-    }
-
-    static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
-        scanner.stopScanning()
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onRead: onRead)
-    }
-
-    @MainActor
-    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        var onRead: (String) -> Void
-        /// The code read last: a code stays in view for many frames.
-        private var lastRead: String?
-
-        init(onRead: @escaping (String) -> Void) {
-            self.onRead = onRead
-        }
-
-        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-            for item in addedItems {
-                if case .barcode(let code) = item, let payload = code.payloadStringValue {
-                    read(payload)
-                    return
-                }
-            }
-        }
-
-        func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) {
-            switch item {
-            case .barcode(let code):
-                if let payload = code.payloadStringValue { read(payload, again: true) }
-            case .text(let text):
-                read(text.transcript, again: true)
-            @unknown default:
-                break
-            }
-        }
-
-        private func read(_ payload: String, again: Bool = false) {
-            guard again || payload != lastRead else { return }
-            lastRead = payload
-            onRead(payload)
-        }
+    var body: some View {
+        EmptyView()
     }
 }
