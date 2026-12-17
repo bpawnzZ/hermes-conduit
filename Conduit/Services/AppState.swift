@@ -4279,7 +4279,19 @@ final class AppState: ObservableObject {
         sessionPresentationCache.prewarm()
         installRichDiffReader()
         installRichReviewReader()
-    }
+    
+        // iOS 15 SwiftUI does no Observation tracking: the backported module
+        // reports every @Observable mutation, and AppState (the environment
+        // object nearly every view reads) republishes it so views refresh.
+        ObservationMutationHook.handler = { [weak self] in
+            guard let self else { return }
+            if Thread.isMainThread {
+                self.objectWillChange.send()
+            } else {
+                DispatchQueue.main.async { [weak self] in self?.objectWillChange.send() }
+            }
+        }
+}
 
     /// A call that failed in the car for a reason the car couldn't name
     /// ("See your iPhone"), waiting for the phone's screen to come on.
