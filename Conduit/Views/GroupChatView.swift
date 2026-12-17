@@ -439,18 +439,18 @@ struct GroupChatView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        if !isV2 {
-            // V2 pushes the room like a chat and keeps the system Back
-            // button, so the edge swipe leaves it too (V2Shell closes the
-            // room when its screen is popped).
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    appState.closeGroupRoom()
-                } label: {
-                    Image(systemName: "xmark")
-                        .scaledFont(.subheadline.weight(.semibold))
-                }
-                .accessibilityLabel(Text(AppLocalization.string("Leave this group chat", table: .rooms)))
+        ToolbarItemGroup(placement: .topBarLeading) {
+            if !isV2 {
+                // V2 pushes the room like a chat and keeps the system Back
+                // button, so the edge swipe leaves it too (V2Shell closes the
+                // room when its screen is popped).
+                    Button {
+                        appState.closeGroupRoom()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .scaledFont(.subheadline.weight(.semibold))
+                    }
+                    .accessibilityLabel(Text(AppLocalization.string("Leave this group chat", table: .rooms)))
             }
         }
         ToolbarItem(placement: .principal) {
@@ -465,22 +465,22 @@ struct GroupChatView: View {
             // title as in the transcript and on Bots Home.
             .environment(\.groupRoomLooks, appState.activeRoomLooksShown)
         }
-        if !isV2 {
-            // V2's conversation menu carries these with the gateway's state.
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    GroupRoomActionItems(
-                        onShowInfo: { showingInfo = true },
-                        onDisband: { showingDisbandConfirmation = true },
-                        onChoosePicture: { choosingPicture = $0 },
-                        onOpenSettings: { showingSettings = true },
-                        onDeleteCopy: { copyPendingDelete = $0 }
-                    )
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .scaledFont(.callout.weight(.semibold))
-                }
-                .accessibilityLabel(Text(AppLocalization.string("Group chat actions", table: .rooms)))
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if !isV2 {
+                // V2's conversation menu carries these with the gateway's state.
+                    Menu {
+                        GroupRoomActionItems(
+                            onShowInfo: { showingInfo = true },
+                            onDisband: { showingDisbandConfirmation = true },
+                            onChoosePicture: { choosingPicture = $0 },
+                            onOpenSettings: { showingSettings = true },
+                            onDeleteCopy: { copyPendingDelete = $0 }
+                        )
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .scaledFont(.callout.weight(.semibold))
+                    }
+                    .accessibilityLabel(Text(AppLocalization.string("Group chat actions", table: .rooms)))
             }
         }
     }

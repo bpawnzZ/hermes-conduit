@@ -841,37 +841,11 @@ struct V2ConversationScreen: View {
     /// (the simulator, 2026-11-30): it does from iOS 27.1, the strip's
     /// own.
     @ToolbarContentBuilder
-    private var stripNeedsYouItem: some ToolbarContent {
-        if #available(iOS 27.1, *) {
-            stripNeedsYouToolbarItem.axisBehavior(.verticalPreferred)
-        } else {
-            stripNeedsYouToolbarItem
-        }
-    }
-
-    private var stripNeedsYouToolbarItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                Haptics.selection()
-                showsNeedsYou = true
-            } label: {
-                Image(systemName: "exclamationmark.bubble")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.primary)
-                    .frame(width: 40, height: 40)
-                    .overlay(alignment: .topTrailing) { NeedsYouCountBadge(count: stripWaits).accessibilityHidden(true) }
-                    .modifier(V2PreGlassToolbarControl())
-            }
-            .accessibilityLabel(AppLocalization.string("Needs you"))
-            .accessibilityValue(AppLocalization.string("\(Int(stripWaits)) more waiting"))
-            .accessibilityIdentifier("conversation.stripNeedsYou")
-        }
-    }
-
-    @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
-        if workstreamGoesBack != nil || splitWorkstreamGoesBack != nil {
-            ToolbarItem(placement: .topBarLeading) {
+        // iOS 15 has no conditional ToolbarContent builder: each placement gets
+        // one ToolbarItemGroup whose content is conditional.
+        ToolbarItemGroup(placement: .topBarLeading) {
+            if workstreamGoesBack != nil || splitWorkstreamGoesBack != nil {
                 Button(action: backToCoordinator) {
                     Image(systemName: "chevron.backward")
                         .font(.system(size: 17, weight: .semibold))
@@ -882,13 +856,7 @@ struct V2ConversationScreen: View {
                 .accessibilityLabel(AppLocalization.string("Back"))
                 .accessibilityIdentifier("workstream.backButton")
             }
-        }
-        // Beside the list on a wide window there is no Back: this
-        // closes the chat, as Back does on a phone, and the column goes
-        // back to offering a new one.
-        // A workstream's Back stands in for it there.
-        if shell.isSplit, splitWorkstreamGoesBack == nil {
-            ToolbarItem(placement: .topBarLeading) {
+            if shell.isSplit, splitWorkstreamGoesBack == nil {
                 Button {
                     Haptics.light()
                     appState.showSidebar = true
@@ -902,13 +870,7 @@ struct V2ConversationScreen: View {
                 .accessibilityLabel(AppLocalization.string("Close"))
                 .accessibilityIdentifier("conversation.close")
             }
-        }
-        // A window wide enough for two columns: hide the list for the
-        // whole width, or bring it back beside the chat (#1164). Not on a
-        // Duo half open as a book, where the list shows so no chat spans
-        // the crease (issue 3593).
-        if shell.canSplit, !panelTakesFoldHalf {
-            ToolbarItem(placement: .topBarLeading) {
+            if shell.canSplit, !panelTakesFoldHalf {
                 Button {
                     // Its shortcut, too, does nothing behind a sheet.
                     guard KeyboardCommands.nothingInFront else { return }
@@ -930,18 +892,13 @@ struct V2ConversationScreen: View {
                 .accessibilityIdentifier("conversation.chatListToggle")
             }
         }
-        // A Bot Chat on its way names its bot; the chat under the cover
-        // keeps its title and actions to itself.
-        if let coming = appState.botChatComingOverAnother {
-            ToolbarItem(placement: .principal) {
+        ToolbarItemGroup(placement: .principal) {
+            if let coming = appState.botChatComingOverAnother {
                 Text(coming)
                     .scaledFont(.headline)
                     .lineLimit(1)
             }
-        }
-        // Session-only controls: an open room owns the title and actions.
-        if appState.activeRoomSurface == nil, appState.botChatComingOverAnother == nil {
-            ToolbarItem(placement: .principal) {
+            if appState.activeRoomSurface == nil, appState.botChatComingOverAnother == nil {
                 VStack(spacing: 1) {
                     ChatTitleControl(
                         onRename: { chatTitlePendingRename = $0 },
@@ -992,17 +949,12 @@ struct V2ConversationScreen: View {
                 .padding(.trailing, -2 * titleFoldShift)
             }
         }
-        // On a Mac the call is up here, where a desktop client has it, and
-        // shows a minimised call in gold (issue 1534). An iPhone or iPad
-        // calls from the round button beside the composer (issue 4082).
-        if appState.activeRoomSurface == nil, appState.botChatComingOverAnother == nil,
-           ChatVoiceButtonAction.headerCallButton() {
-            ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if appState.activeRoomSurface == nil, appState.botChatComingOverAnother == nil,
+               ChatVoiceButtonAction.headerCallButton() {
                 V2VoiceButton(context: .conversation, style: .toolbar)
             }
-        }
-        if appState.botChatComingOverAnother == nil {
-            ToolbarItem(placement: .topBarTrailing) {
+            if appState.botChatComingOverAnother == nil {
                 V2ConversationMenu(
                     onRename: { chatTitlePendingRename = $0 },
                     onDelete: { chatTitlePendingDeletion = $0 },
@@ -1021,16 +973,23 @@ struct V2ConversationScreen: View {
                     screens: appState.botScreenSupport(for: appState.farChatDashboardID)
                 )
             }
-        }
-        // Waits in other chats, on a Duo's outer screen where the tabs and
-        // their lists give way to this chat's toolbar (issue 3593). The
-        // open chat's own wait is on screen, so it doesn't count.
-        if stripWaits > 0, appState.botChatComingOverAnother == nil {
-            stripNeedsYouItem
-        }
-        // Artifacts beside the chat, on a window with room for both.
-        if fitsSidePanel, appState.activeRoomSurface == nil {
-            ToolbarItem(placement: .topBarTrailing) {
+            if stripWaits > 0, appState.botChatComingOverAnother == nil {
+            Button {
+                Haptics.selection()
+                showsNeedsYou = true
+            } label: {
+                Image(systemName: "exclamationmark.bubble")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.primary)
+                    .frame(width: 40, height: 40)
+                    .overlay(alignment: .topTrailing) { NeedsYouCountBadge(count: stripWaits).accessibilityHidden(true) }
+                    .modifier(V2PreGlassToolbarControl())
+            }
+            .accessibilityLabel(AppLocalization.string("Needs you"))
+            .accessibilityValue(AppLocalization.string("\(Int(stripWaits)) more waiting"))
+            .accessibilityIdentifier("conversation.stripNeedsYou")
+            }
+            if fitsSidePanel, appState.activeRoomSurface == nil {
                 Button {
                     guard KeyboardCommands.nothingInFront else { return }
                     Haptics.light()

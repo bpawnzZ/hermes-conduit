@@ -7,6 +7,29 @@
 
 import Foundation
 
+struct ShortcutSendRequest: Equatable {
+    var text: String
+    /// Keep every run in one chat with this name. Nil: a new chat each run.
+    var chatName: String?
+    /// The profile the chat lives in. Nil: the profile in use.
+    var profile: String?
+    var waitsForAnswer: Bool
+    /// A chat picked by name (Siri, Spotlight's chats, the action's Chat
+    /// picker). It wins over `chatName` and `profile`, and a run never makes
+    /// a new chat for it.
+    var chat: ShortcutPickedChat? = nil
+    /// The title a new chat gets in place of "Shortcut: …" (a Pulse
+    /// widget's Do it names its card).
+    var newChatTitle: String? = nil
+    /// The dashboard a Profile naming one of a combined group's dashboards
+    /// was checked on: the run stops with `chatOnAnotherDashboard` if
+    /// another opens while it waits, rather than sending under a profile
+    /// of the same name there.
+    var onlyOnDashboard: UUID? = nil
+}
+
+/// A chat the action was given, as the widget snapshot names it.
+
 struct ShortcutPickedChat: Equatable {
     var dashboardID: UUID
     var reference: WidgetConversationReference

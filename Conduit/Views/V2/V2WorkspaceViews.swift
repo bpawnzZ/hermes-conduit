@@ -1588,16 +1588,16 @@ struct WorkspaceFileSheet: View {
 
     @ToolbarContentBuilder
     private var fileToolbar: some ToolbarContent {
-        if isConfiguration && revealedConfig == configIdentity {
-            ToolbarItem(placement: .primaryAction) {
+        ToolbarItemGroup(placement: .primaryAction) {
+            if isConfiguration && revealedConfig == configIdentity {
                 Button(AppLocalization.string("Hide Contents", table: .chat), systemImage: "eye.slash") {
                     revealedConfig = nil
                 }
                 .labelStyle(.iconOnly)
             }
         }
-        if editing {
-            ToolbarItem(placement: .cancellationAction) {
+        ToolbarItemGroup(placement: .cancellationAction) {
+            if editing {
                 // Asks first, as the swipe does, when the draft has changes.
                 Button(AppLocalization.string("Cancel")) {
                     if drafts[shown.path]?.changed == true { discarding = shown } else {
@@ -1605,8 +1605,14 @@ struct WorkspaceFileSheet: View {
                         changedOnHost.remove(shown.path)
                     }
                 }
+            } else {
+                Button(AppLocalization.string("Done")) {
+                    if hasChanges { discardingAll = true } else { dismiss() }
+                }
             }
-            ToolbarItemGroup(placement: .primaryAction) {
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            if editing {
                 if !hidesConfiguration {
                     Button {
                         findRequest &+= 1
@@ -1630,14 +1636,7 @@ struct WorkspaceFileSheet: View {
                     .disabled(drafts[shown.path]?.changed != true)
                     .keyboardShortcut("s", modifiers: .command)
                 }
-            }
-        } else {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(AppLocalization.string("Done")) {
-                    if hasChanges { discardingAll = true } else { dismiss() }
-                }
-            }
-            ToolbarItemGroup(placement: .primaryAction) {
+            } else {
                 if WorkspaceFileKind(name: shown.name) == .markdown, explorer.preview != nil {
                     Button {
                         showsSource.toggle()

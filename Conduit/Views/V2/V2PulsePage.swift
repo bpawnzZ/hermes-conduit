@@ -260,28 +260,24 @@ struct V2PulsePage: View {
     /// stands down the strip end above the tab bar (issue 4680).
     @ToolbarContentBuilder
     private var pageToolbar: some ToolbarContent {
-        if appState.pulseTakesAsks {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showsAsk = true
-                } label: {
-                    Label(AppLocalization.string("Add to Pulse", table: .pulse), systemImage: "plus")
-                }
-                .accessibilityIdentifier("pulse.add")
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if appState.pulseTakesAsks {
+                    Button {
+                        showsAsk = true
+                    } label: {
+                        Label(AppLocalization.string("Add to Pulse", table: .pulse), systemImage: "plus")
+                    }
+                    .accessibilityIdentifier("pulse.add")
             }
-        }
-        if foldsSecondaryButtons {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
+            if foldsSecondaryButtons {
+                    Menu {
+                        secondaryButtons
+                    } label: {
+                        Label("More", systemImage: "ellipsis.circle")
+                    }
+                    .accessibilityIdentifier("pulse.more")
+            } else {
                     secondaryButtons
-                } label: {
-                    Label("More", systemImage: "ellipsis.circle")
-                }
-                .accessibilityIdentifier("pulse.more")
-            }
-        } else {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                secondaryButtons
             }
         }
     }
